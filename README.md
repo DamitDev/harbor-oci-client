@@ -5,6 +5,12 @@ Harbor REST API operations and ORAS push/pull convenience wrappers for SuperNova
 ## Install
 
 ```bash
+pip install harbor-oci-client
+```
+
+Or install directly from the repository:
+
+```bash
 pip install git+https://github.com/DamitDev/harbor-oci-client.git
 ```
 
@@ -20,22 +26,22 @@ Wraps Harbor's OCI Distribution API and Harbor v2.0 REST API with token caching 
 from harbor_oci_client import HarborClient
 
 client = HarborClient(
-    base_url="https://imgrepo.damit.hu",
-    username="robot_supernova+aiops",
+    base_url="https://harbor.example.com",
+    username="robot_myproject+ci",
     password="...",
 )
 
 # Verify an artifact exists (OCI Distribution HEAD)
-info = await client.verify_artifact("imgrepo.damit.hu/supernova/iris-osl:v3")
+info = await client.verify_artifact("harbor.example.com/myproject/my-model:v3")
 # info.digest -> "sha256:abc123..."
 # info.content_length -> 640
 
 # Get rich metadata (Harbor v2.0 API)
-detail = await client.get_artifact_info("imgrepo.damit.hu/supernova/iris-osl:v3")
+detail = await client.get_artifact_info("harbor.example.com/myproject/my-model:v3")
 # detail.digest, detail.size, detail.media_type, detail.push_time, detail.tags
 
 # Delete an artifact (Harbor v2.0 API)
-await client.delete_artifact("imgrepo.damit.hu/supernova/iris-osl:v3")
+await client.delete_artifact("harbor.example.com/myproject/my-model:v3")
 
 await client.close()
 ```
@@ -48,25 +54,25 @@ Thin wrapper around `oras-py` for push/pull. Async consumers should use `asyncio
 from harbor_oci_client import OrasHelper
 
 oras = OrasHelper(
-    hostname="imgrepo.damit.hu",
-    username="robot_supernova+aiops",
+    hostname="harbor.example.com",
+    username="robot_myproject+ci",
     password="...",
 )
 
 # Pull
-files = oras.pull("imgrepo.damit.hu/supernova/iris-osl:v3", outdir="/tmp/model")
+files = oras.pull("harbor.example.com/myproject/my-model:v3", outdir="/tmp/model")
 
 # Push (one layer per file)
 result = oras.push(
-    "imgrepo.damit.hu/supernova/iris-osl:v4",
+    "harbor.example.com/myproject/my-model:v4",
     files=["config.json", "model.safetensors"],
     workdir="/workspace/output",
 )
 
-# Push with custom SuperNova media types
+# Push with custom media types
 result = oras.push_custom(
-    "imgrepo.damit.hu/supernova/iris-osl:v4",
-    config_path="/workspace/supernova-config.json",
+    "harbor.example.com/myproject/my-model:v4",
+    config_path="/workspace/config.json",
     content_path="/workspace/model-dir",
     category="model",  # or "dataset"
 )
@@ -77,7 +83,7 @@ result = oras.push_custom(
 ```python
 from harbor_oci_client import parse_ref
 
-ref = parse_ref("imgrepo.damit.hu/supernova/iris-osl:v3")
+ref = parse_ref("harbor.example.com/myproject/my-model:v3")
 # ref.host, ref.repository, ref.reference, ref.project, ref.repo_name
 ```
 
@@ -112,8 +118,8 @@ pip install -e ".[dev]"
 pytest
 
 # Integration tests (live Harbor)
-HARBOR_URL=https://imgrepo.damit.hu \
-HARBOR_USERNAME=robot_supernova+aiops \
+HARBOR_URL=https://harbor.example.com \
+HARBOR_USERNAME=robot_myproject+ci \
 HARBOR_PASSWORD=... \
 pytest tests/test_integration.py --integration -v
 ```

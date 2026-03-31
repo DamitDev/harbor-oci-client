@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "harbor-oci-client"
-version = "0.1.0"
+version = "0.0.0.dev"
 description = "Harbor REST API and ORAS push/pull client for SuperNova artifacts"
 readme = "README.md"
 license = "Apache-2.0"
